@@ -30,7 +30,7 @@ function draw(){
   }
   c.globalCompositeOperation='source-over'
   for(let j=0;j<23;j++){
-    let u=(j*.389+t*(.017+.003*(j%6)))%1.15
+    let u=(j*.7107+t*(.017+.003*(j%6)))%1.15
     const [x,y]=point(u,Math.cos(j*42)*.92)
     let r=scale*(.014+.007*(j%6)+(j%7===0?.055:0))
     c.save();c.globalAlpha=Math.max(0,Math.min(1,(u-(mobile?0:.18))*4))

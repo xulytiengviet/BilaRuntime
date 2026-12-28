@@ -27,7 +27,11 @@ jobs:
         run: |
           source=$(gh api repos/$GITHUB_REPOSITORY/pages --jq .build_type 2>/dev/null) || source=missing
           echo "source=$source"
-          if [ "$source" = legacy ]; then gh api repos/$GITHUB_REPOSITORY/pages --jq .source; fi
+          if [ "$source" = legacy ]; then
+            gh api repos/$GITHUB_REPOSITORY/pages --jq .source
+            gh api repos/$GITHUB_REPOSITORY/pages/builds/latest --jq '[.status,.commit,.error]' || true
+            gh api -X POST repos/$GITHUB_REPOSITORY/pages/builds --jq .status
+          fi
           echo "source=$source" >> "$GITHUB_OUTPUT"
       - if: steps.source.outputs.source != 'legacy'
         uses: actions/configure-pages@v5

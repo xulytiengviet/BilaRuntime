@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  pages: read
 jobs:
   chrome:
     runs-on: ubuntu-latest
@@ -25,8 +26,16 @@ jobs:
           name: preview
           path: shots
       - name: Verify deployed modules
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          gh api repos/$GITHUB_REPOSITORY/pages --jq '[.status,.html_url,.source]'
+          gh api repos/$GITHUB_REPOSITORY/pages/builds/latest --jq '[.status,.commit,.error]' || true
           for f in index.html site/style.css site/demo.mjs site/kernel.mjs site/flow.js site/wasm.mjs; do
-            curl -fsSL --retry 4 --retry-delay 6 --retry-all-errors "https://xulytiengviet.github.io/BilaRuntime/$f?rev=$GITHUB_SHA" -o "$RUNNER_TEMP/asset"
+            for attempt in {1..12}; do
+              if curl -fsSL "https://xulytiengviet.github.io/BilaRuntime/$f?rev=$GITHUB_SHA-$attempt" -o "$RUNNER_TEMP/asset" && cmp -s "$f" "$RUNNER_TEMP/asset"; then break; fi
+              head -c 180 "$RUNNER_TEMP/asset" || true
+              sleep 7
+            done
             cmp "$f" "$RUNNER_TEMP/asset"
           done
