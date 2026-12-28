@@ -1,0 +1,14 @@
+namespace bila
+
+test "T5 high digit first" {
+    assert digit(81, 0) == 0
+    assert digit(81, 4) == -1
+    verify.property(seed: 108, trials: 4096) { mut t =>
+        let b = t.draw<u8>() % 243
+        let value: i32 = 0
+        for k in 0..5 {
+            value = value * 3 + digit(b, k) + 1
+        }
+        value == b.to_i32()
+    }
+}

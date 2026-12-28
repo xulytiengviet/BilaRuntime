@@ -1,0 +1,20 @@
+namespace bila
+
+// The host validates canonical T5 padding and the accumulator bound.
+priv fn digit(b: u8, pos: u64) -> i32 {
+    let divisor: u8 = match pos {
+        0 => 81, 1 => 27, 2 => 9, 3 => 3, _ => 1
+    }
+    ((b / divisor) % 3).to_i32() - 1
+}
+
+@export("bila_kernel")
+pub fn kernel(x: [i8], w: [u8]) -> i32 {
+    assert x.len() <= 16777215
+    assert w.len() == (x.len() + 4) / 5
+    let sum: i32 = 0
+    for i in 0..x.len() {
+        sum += x[i].to_i32() * digit(w[i / 5], i % 5)
+    }
+    sum
+}

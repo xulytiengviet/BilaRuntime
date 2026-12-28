@@ -1,0 +1,25 @@
+name: Blood native
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  blood:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Blood
+        run: |
+          curl -fsSL https://blood-lang.org/install.sh -o "$RUNNER_TEMP/blood.sh"
+          sh "$RUNNER_TEMP/blood.sh"
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+      - name: Verify and compile
+        working-directory: blood
+        run: |
+          blood --version
+          blood pkg lock
+          blood test
+          mkdir -p ../build
+          blood build bila --release --emit cdylib -o ../build/libkernel.so
