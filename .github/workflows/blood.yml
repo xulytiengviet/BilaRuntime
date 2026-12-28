@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Install Blood
@@ -15,11 +15,25 @@ jobs:
           curl -fsSL https://blood-lang.org/install.sh -o "$RUNNER_TEMP/blood.sh"
           sh "$RUNNER_TEMP/blood.sh"
           echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
-      - name: Verify and compile
-        working-directory: blood
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: python3 bootstrap.py
+      - run: make test
+      - name: Compile CIR and test native parity
         run: |
-          blood --version
-          blood pkg lock
-          blood test
-          mkdir -p ../build
-          blood build bila --release --emit cdylib -o ../build/libkernel.so
+          node cir.mjs blood '17 + -4' > blood/calc_tests.blood
+          make blood
+          node tests/cir.mjs cdc llvm blood
+          python3 tests/bench.py cdc llvm blood
+      - name: Lean and TritProof
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y elan
+          elan default leanprover/lean4:v4.19.0
+          make proof
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verification
+          path: deps/TritProof/audit-result.json
+          if-no-files-found: error
