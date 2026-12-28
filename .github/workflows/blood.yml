@@ -1,4 +1,4 @@
-name: Blood native
+name: BilaRuntime verification
 on: [push, workflow_dispatch]
 permissions:
   contents: read
@@ -14,6 +14,7 @@ jobs:
         run: |
           curl -fsSL https://blood-lang.org/install.sh -o "$RUNNER_TEMP/blood.sh"
           sh "$RUNNER_TEMP/blood.sh"
+          "$HOME/.blood/bin/blood" --version | grep -F "blood 0.0.25 "
           echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
       - uses: actions/setup-node@v6
         with:
@@ -22,10 +23,11 @@ jobs:
       - run: make test
       - name: Compile CIR and test native parity
         run: |
-          node cir.mjs blood '17 + -4' > blood/calc_tests.blood
+          test "$(python3 compile.py '17 + -4' | tail -1)" = 13
           make blood
           node tests/cir.mjs cdc llvm blood
-          python3 tests/bench.py cdc llvm blood
+          set -o pipefail
+          python3 tests/bench.py cdc llvm blood | tee build/bench.txt
       - name: Blood WebAssembly
         run: |
           command -v wasm-ld || sudo apt-get install -y lld
@@ -36,8 +38,15 @@ jobs:
           sudo apt-get install -y elan
           elan default leanprover/lean4:v4.19.0
           make proof
+          sha256sum build/bila.wasm wasm.mjs versions.json deps/TritProof/audit-result.json build/bench.txt > build/SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: verification
-          path: deps/TritProof/audit-result.json
+          path: |
+            deps/TritProof/audit-result.json
+            build/bila.wasm
+            wasm.mjs
+            versions.json
+            build/SHA256SUMS
+            build/bench.txt
           if-no-files-found: error

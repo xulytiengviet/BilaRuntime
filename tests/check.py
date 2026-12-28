@@ -50,3 +50,21 @@ for r in runtimes:
         assert r.dot(a,b)==sum(u*v for u,v in zip(a,b))
         count += n
     print(r.backend,'PASS 1280 byte/length pairs, 2160 vectors,',count,'elements')
+    assert r.matvec([1,2,3,4,5,6],bytes([242,162,0,0]),2)==[21,-21]
+    for cols in range(1,34):
+        a = rng.choices(range(-128,128),k=cols)
+        matrix = [rng.choices((-1,0,1),k=cols) for _ in range(13)]
+        packed = bytes(sum((v+1)*3**(4-j) for j,v in enumerate(row[i:i+5]))
+                       for row in matrix for i in range(0,cols,5))
+        assert r.matvec(a,packed,13)==[sum(u*v for u,v in zip(a,row)) for row in matrix]
+    out = (I*2)(777,777)
+    assert r.matrix(x,bytes([0,243]),2,2,5,out,2)==-3 and list(out)==[777,777]
+    assert r.matrix(x,bytes([0,0]),2,2,5,out,1)==-2 and list(out)==[777,777]
+    print(r.backend,'matvec PASS')
+
+try:
+    Runtime('../cdc')
+except ValueError:
+    pass
+else:
+    raise AssertionError('bad backend accepted')

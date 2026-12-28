@@ -19,11 +19,25 @@ class Runtime:
             raise RuntimeError('incompatible runtime')
         self.backend = backend
         self.kernel = bind('bila_dot',I,P,N,P,N,P)
+        self.matrix = bind('bila_matvec',I,P,P,N,N,N,P,N)
         self.pack = bind('cdc_t5_pack',I,P,N,P,N)
         self.encode = bind('cdc_b27_encode',I,c.c_uint8,P)
         self.decode = bind('cdc_b27_decode',I,P,P)
         self.split = bind('cdc_crt_split',I,c.c_uint8,P,P)
         self.join = bind('cdc_crt_join',I,c.c_uint8,c.c_uint8,P)
+
+    def matvec(self, x, packed, rows):
+        cols = len(x)
+        if (type(rows) is not int or rows < 1 or not 1 <= cols <= 16777215
+            or not isinstance(packed,bytes) or rows*((cols+4)//5) != len(packed)
+            or any(type(v) is not int or not -128 <= v <= 127 for v in x)):
+            raise ValueError('invalid packed matrix')
+        a = (c.c_int8*cols)(*x)
+        out = (I*rows)()
+        status = self.matrix(a,packed,len(packed),rows,cols,out,rows)
+        if status:
+            raise RuntimeError(f'{self.backend} status {status}')
+        return list(out)
 
     def dot(self, x, weights):
         n = len(x)
