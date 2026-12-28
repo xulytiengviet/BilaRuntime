@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BilaRuntime — Dòng chảy tiếng Việt giữa các AI Agent</title>
+<meta name="description" content="Khám phá CVNSS4.0, Base27, trit và cách hai Agent trao đổi phép tính. Chạy Blood WebAssembly ngay trong trình duyệt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site/style.css">
+<script defer src="site/flow.js"></script>
+<script type="module" src="site/demo.mjs"></script>
+</head>
+<body id="top">
+<header><div class="wrap row">
+<a class="brand" href="#top"><svg width="30" height="36" viewBox="0 0 32 38" aria-hidden="true"><path fill="#ff3148" d="M16 1C13 9 2 16 2 24a14 14 0 0028 0C30 16 19 9 16 1Z"/><path d="M3 24h7l3-6 4 11 4-8 2 3h7" fill="none" stroke="#130609" stroke-width="2.5"/></svg>BilaRuntime</a>
+<nav><a href="#nguyen-ly">Nguyên lý</a><a href="#agents">AI Agent</a><a href="#kien-truc">Kiến trúc</a><a href="#dac-ta">Đặc tả</a></nav>
+<a class="git" href="https://github.com/xulytiengviet/BilaRuntime">GitHub ↗</a></div></header>
+<main>
+<div class="hero">
+<canvas aria-hidden="true"></canvas>
+<div class="wrap heroIn">
+<div class="intro"><div class="eyebrow"><i></i> RUNTIME 1.0.0 &nbsp; / &nbsp; TIẾNG VIỆT &amp; AI</div>
+<h1>Bila<span>Runtime</span></h1>
+<h2>Dòng chảy tiếng Việt<br>giữa các AI Agent</h2>
+<p>Từ ký hiệu CVNSS4.0 đến từng trit, theo dấu một yêu cầu tiếng Việt khi hai Agent chia sẻ dữ liệu và thực hiện cùng một phép tính.</p>
+<div class="buttons"><a class="primary" href="#agents">Chạy thử trên web <b>→</b></a><a href="#kien-truc">Xem kiến trúc ↓</a></div></div>
+<button id="pause" aria-label="Tạm dừng dòng chảy">Ⅱ</button>
+</div></div>
+<div class="metrics wrap"><div><strong>27</strong> ký hiệu Base27</div><div><strong>3</strong> trạng thái mỗi trit</div><div><strong>5</strong> trit trong một byte T5</div><div><strong>1.692 B</strong> WASM sau gzip</div></div>
+<section id="nguyen-ly" class="wrap">
+<div class="eyebrow">01 &nbsp; / &nbsp; NGUYÊN LÝ</div>
+<h2>Một chữ đi qua những lớp nào?</h2>
+<p class="lead">Chọn một câu để xem từng lớp dữ liệu. Ba mẫu chuyển chữ được lấy từ bộ chuyển đổi CVNSS4.0 phiên bản 5.0.0-audit-safe. Trình duyệt tính các lớp số bên dưới ngay khi bạn chọn.</p>
+<div class="samples" id="samples"></div>
+<div class="trace">
+<div><label>01 &nbsp; CVNSS4.0</label><output id="symbols"></output><p>Hệ quy tắc chuyển chữ Quốc ngữ thành ký hiệu. Khi cần khôi phục chính xác, CIR giữ bản gốc riêng vì một số cách viết có nhiều cách giải mã.</p></div>
+<div><label>02 &nbsp; UTF-8 → Base27</label><output id="pairs"></output><p id="first"></p></div>
+<div><label>03 &nbsp; Trit cân bằng</label><output id="digits"></output><p>Mỗi chỉ số từ 0 đến 26 ứng với ba trit. Ta có <code>id = 13 + 9h + 3m + l</code>, với h, m, l nhận giá trị −1, 0 hoặc +1.</p></div>
+<div><label>04 &nbsp; T5-MSB</label><output id="packed"></output><p id="sizes"></p></div>
+</div>
+<p class="note">T5 đóng gói trit, không bảo đảm nén văn bản. Mỗi byte nguồn ở đây tạo ra sáu trit. Cần giữ số trit thực để bỏ đúng phần đệm khi đọc lại.</p>
+</section>
+<section id="agents" class="wrap">
+<div class="eyebrow">02 &nbsp; / &nbsp; GIAO TIẾP GIỮA AGENT</div>
+<h2>Điều gì giúp hai Agent hiểu nhau?</h2>
+<p class="lead">Hai Agent có thể dùng mô hình và ngôn ngữ lập trình khác nhau. Để tính cùng một kết quả, cả hai cần thống nhất tên phép toán, thứ tự dữ liệu, kiểu số và phiên bản. Đó là vai trò của ngôn ngữ trung gian CIR và hợp đồng thực thi CDCABI.</p>
+<div class="lab">
+<div><label for="request">AGENT A &nbsp; / &nbsp; GỬI YÊU CẦU</label>
+<select id="request"><option>Tính tổng 17 và 4</option><option>Tính tổng 3 và 5</option></select>
+<p id="projection"></p>
+<p>Với hai câu mẫu, Agent A tra ý định “tính tổng”, lấy hai số rồi đặt trọng số <code>[1, 1]</code>. Đây là quy tắc minh họa do ứng dụng cung cấp.</p>
+<label for="message">GÓI LỆNH CÓ THỂ CHỈNH SỬA</label>
+<textarea id="message" spellcheck="false" rows="7"></textarea>
+<div class="buttons"><button class="primary" id="send">Gửi và tính →</button><button id="reset">Đặt lại</button></div>
+</div>
+<div class="receiver"><label>AGENT B &nbsp; / &nbsp; NHẬN VÀ THỰC THI</label>
+<p>Agent B kiểm tra <code>bila.dot.v1</code>, kiểu INT8 và số phần tử. Sau đó, Agent B đóng gói trọng số theo T5 và gọi nhân Blood WebAssembly.</p>
+<output id="reply" aria-live="polite"></output>
+<p id="math"></p><small id="status"></small>
+</div></div>
+<p class="note">Hai Agent được mô phỏng cục bộ, phép tính chạy thật. Hãy đổi trọng số thứ hai thành −1 để tính hiệu, hoặc sửa tên phiên bản để thử cơ chế từ chối. CVNSS4.0 biểu diễn chữ, còn trường <code>dialect</code> xác định phép toán. Chuỗi trit tự nó không cho biết người viết muốn cộng hay trừ.</p>
+</section>
+<section id="kien-truc" class="wrap">
+<div class="eyebrow">03 &nbsp; / &nbsp; KIẾN TRÚC</div>
+<h2>Một hợp đồng, ba backend</h2>
+<p class="lead">BilaRuntime là lớp thực thi. Ứng dụng có thể đổi backend cho từng đối tượng mà giữ nguyên cấu trúc đầu vào. Chọn một tầng để xem trách nhiệm và mã nguồn.</p>
+<div class="architecture"><div id="layers"></div><article aria-live="polite"><label id="level"></label><h3 id="name"></h3><p id="detail"></p><a id="src">Đọc mã nguồn ↗</a></article></div>
+</section>
+<section id="dac-ta" class="wrap">
+<div class="eyebrow">04 &nbsp; / &nbsp; ĐẶC TẢ KỸ THUẬT</div>
+<h2>Quy ước thực thi v1</h2>
+<dl>
+<dt>Biểu diễn ký hiệu</dt><dd><code>B27-BYTEPAIR-v1</code> dùng bảng 0–9, A–Q cho cặp thương và dư. <code>B27-ALPHA</code> của CDCABI dùng a–z và dấu cách. Hai bảng chỉ dùng chung chỉ số số học.</dd>
+<dt>CRT108</dt><dd>Với x từ 0 đến 107, tách thành (x mod 4, x mod 27). Ghép lại bằng (81a + 28b) mod 108. Đây là một cách biểu diễn số riêng, không bắt buộc trong T5.</dd>
+<dt>T5-MSB</dt><dd>Cộng 1 vào mỗi trit rồi ghi chữ số cơ số 3 có trọng số lớn nhất trước. Năm chữ số tạo 243 mã hợp lệ từ 0 đến 242. Điền 0 vào các vị trí thấp còn thiếu ở cuối mỗi hàng.</dd>
+<dt>Phép toán</dt><dd><code>bila_dot</code> và <code>bila_matvec</code> nhận INT8 × T5, tích lũy INT32. Tối đa 16.777.215 cột. Mỗi hàng chiếm ⌈số cột / 5⌉ byte. Bản web chỉ cung cấp dot.</dd>
+<dt>ABI và lỗi</dt><dd>Linux x86-64, System V, ABI 0x10000. Mã 0 là thành công, −1 sai đối số, −2 sai dung lượng, −3 sai miền hoặc mã, −4 lỗi thực thi Blood. Thiếu backend đã chọn sẽ báo lỗi.</dd>
+<dt>Biên dịch</dt><dd>DSL <code>calc.i32</code> hỗ trợ cộng hai số nguyên có dấu và kiểm tra tràn. Có thể sinh MLIR hoặc biên dịch Blood thành thư viện native. Phép cộng trong demo dùng dot trên miền INT8 hẹp hơn.</dd>
+</dl>
+<a class="link" href="https://github.com/xulytiengviet/BilaRuntime/blob/main/ABI.md">Đọc đặc tả ABI v1 ↗</a>
+</section>
+<section class="wrap" id="do-luong">
+<div class="eyebrow">05 &nbsp; / &nbsp; KIỂM CHỨNG</div>
+<h2>Thời gian cho 65.535 trit</h2>
+<p class="lead">Trung vị của 100 lần gọi sau 5 lần làm nóng trên Ubuntu x86-64. Đầu vào toàn số 7, trọng số +1 đã đóng gói. Thanh ngắn hơn thể hiện thời gian thấp hơn.</p>
+<div class="bars">
+<div>Blood <b style="--w:48.47%"></b>62,05 µs</div>
+<div>CDCABI <b style="--w:86.6%"></b>110,87 µs</div>
+<div>LLVM <b style="--w:100%"></b>128,02 µs</div>
+</div>
+<p>Mỗi backend vượt qua 1.280 tổ hợp byte và độ dài cùng 2.160 vector thử nghiệm. TritProof kiểm chứng mô hình tham chiếu bằng Lean 4. Kết quả này chưa đánh giá khả năng hiểu tiếng Việt của LLM hay chứng minh toàn bộ mã máy.</p>
+<a class="link" href="https://github.com/xulytiengviet/BilaRuntime/actions/runs/52241193743">Xem phép đo và báo cáo CI ↗</a>
+</section>
+</main>
+<footer><div class="wrap row"><a href="https://github.com/xulytiengviet">Long Ngo · Xử Lý Tiếng Việt</a><a href="#top">Về đầu trang ↑</a></div></footer>
+</body></html>
