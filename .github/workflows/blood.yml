@@ -26,6 +26,10 @@ jobs:
           make blood
           node tests/cir.mjs cdc llvm blood
           python3 tests/bench.py cdc llvm blood
+      - name: Blood WebAssembly
+        run: |
+          command -v wasm-ld || sudo apt-get install -y lld
+          make wasm
       - name: Lean and TritProof
         run: |
           sudo apt-get update -qq

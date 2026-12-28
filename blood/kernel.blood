@@ -13,7 +13,19 @@ pub fn kernel(x: [i8], w: [u8]) -> i32 {
     assert x.len() <= 16777215
     assert w.len() == (x.len() + 4) / 5
     let sum: i32 = 0
-    for i in 0..x.len() {
+    // Fixed divisors for complete groups. Only the last byte needs a tail.
+    let groups = x.len() / 5
+    for j in 0..groups {
+        let base = j * 5
+        let b = w[j]
+        sum += x[base].to_i32() * digit(b, 0)
+        sum += x[base + 1].to_i32() * digit(b, 1)
+        sum += x[base + 2].to_i32() * digit(b, 2)
+        sum += x[base + 3].to_i32() * digit(b, 3)
+        sum += x[base + 4].to_i32() * digit(b, 4)
+    }
+    let start = groups * 5
+    for i in start..x.len() {
         sum += x[i].to_i32() * digit(w[i / 5], i % 5)
     }
     sum

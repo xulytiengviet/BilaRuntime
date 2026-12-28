@@ -30,3 +30,7 @@ bench: all
 	python3 tests/bench.py cdc llvm
 clean:
 	rm -rf build
+.PHONY: wasm
+wasm: | build
+	cd blood && blood pkg lock && blood build bila --target wasm32-unknown-unknown --release --emit cdylib -o ../build/bila.wasm
+	node tests/wasm.mjs

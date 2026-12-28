@@ -2,3 +2,5 @@ build/
 deps/
 __pycache__/
 *.pyc
+blood/calc_tests.blood
+blood/blood.lock
